@@ -3,7 +3,7 @@
 import DateFilter from "./DateFilter";
 import AmountFilter from "./AmountFilter";
 import NatureFilter from "./NatureFilter";
-import ClearFilters from "./ClearFilters";
+import ClearFilters from "./filters/ClearFilters";
 
 const TransactionFilters = async () => {
   return (
