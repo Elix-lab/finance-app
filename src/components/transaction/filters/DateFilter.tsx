@@ -5,9 +5,9 @@ Uses Popover & Calendar ShadCN components
 
 "use client";
 
-import { Popover, PopoverTrigger, PopoverContent } from "../ui/shadCn/popover";
-import { Calendar } from "../ui/shadCn/calendar";
-import { Button } from "../ui/shadCn/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/shadCn/popover";
+import { Calendar } from "@/components/ui/shadCn/calendar";
+import { Button } from "@/components/ui/shadCn/button";
 import { FaCaretDown } from "react-icons/fa";
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";

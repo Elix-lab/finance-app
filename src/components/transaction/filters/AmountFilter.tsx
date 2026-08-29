@@ -5,8 +5,8 @@ Uses Popover from ShadCN
 
 "use client";
 
-import { Popover, PopoverTrigger, PopoverContent } from "../ui/shadCn/popover";
-import { Button } from "../ui/shadCn/button";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/shadCn/popover";
+import { Button } from "@/components/ui/shadCn/button";
 import { FaCaretDown } from "react-icons/fa";
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
