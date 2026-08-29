@@ -23,10 +23,11 @@ export const useEditTransactionMutation = () => {
       });
     },
     onSettled: async () => {
-      return Promise.all([
+      const invalidations = await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["transactions", "latest"] }),
         queryClient.invalidateQueries({ queryKey: ["finance-summary"] }),
       ]);
+      return invalidations
     },
   });
 }

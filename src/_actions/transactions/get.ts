@@ -16,59 +16,82 @@ import { transactions } from "@/db/schema";
 
 // Get last transactions.
 export const getLatestTxAction = async (transactionsLimit: number = 5) => {
-  //Check session
-  const session = await auth();
-  if (!session?.user?.id)
-    throw new Error(
-      "[_actions/transactions/get][getLatestTxAction] Unauthorized",
-    );
-  const userId = session.user.id;
-
-  //Getting transactions
-  return await getLatestTxs(userId, transactionsLimit);
+  try {
+    //Check session
+    const session = await auth();
+    if (!session?.user?.id)
+      throw new Error(
+        "[_actions/transactions/get][getLatestTxAction] Unauthorized",
+      );
+    const userId = session.user.id;
+    //Getting transactions
+    return await getLatestTxs(userId, transactionsLimit);
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
 };
 
 // Get Aviable Balance
 export const getAvailableBalanceAction = async () => {
-  // Check user session
-  const session = await auth();
-  if (!session?.user?.id)
-    throw new Error(
-      "[_actions/transactions/get][getAvailableBalanceAction] Unauthorized",
-    );
-  const userId = session.user.id;
-
-  // Getting Aviable Balance
-  return await getAvailableBalance(userId);
+  try {
+    // Check user session
+    const session = await auth();
+    if (!session?.user?.id)
+      throw new Error(
+        "[_actions/transactions/get][getAvailableBalanceAction] Unauthorized",
+      );
+    const userId = session.user.id;
+    // Getting Aviable Balance
+    return await getAvailableBalance(userId);
+  } catch (error) {
+    console.error(error);
+    return '0'
+  }
 };
 
 // Get sum of Transactions by nature
 export const getSumByNatureAction = async () => {
-  // Check user session
-  const session = await auth();
-  if (!session?.user?.id)
-    throw new Error(
-      "[_actions/transactions/get][getSumByNatureAction] Unauthorized",
-    );
-  const userId = session.user.id;
-
-  // Getting sum by nature
-  return getSumByNature(userId);
+  try {
+    // Check user session
+    const session = await auth();
+    if (!session?.user?.id)
+      throw new Error(
+        "[_actions/transactions/get][getSumByNatureAction] Unauthorized",
+      );
+    const userId = session.user.id;
+    // Getting sum by nature
+    return getSumByNature(userId);
+  } catch (error) {
+    console.error(error);
+    return {
+      income: '0',
+      expenses: '0'
+    }
+  }
 };
 
 // Get Aviable Balance and Totals of income and expenses
 export const getFinanceSummaryAction = async () => {
-  // Check session
-  const session = await auth();
-  if (!session?.user?.id) {
-    throw new Error(
-      "[_actions/transactions/get][getFinanceSummaryAction] Unauthorized",
-    );
+  try {
+    // Check session
+    const session = await auth();
+    if (!session?.user?.id) {
+      throw new Error(
+        "[_actions/transactions/get][getFinanceSummaryAction] Unauthorized",
+      );
+    }
+    const userId = session.user.id;
+    const data = await getFinanceSummary(userId);
+    return data;
+  } catch (error) {
+    console.error(error);
+    return {
+      income: '0',
+      expenses: '0',
+      availableBalance: '0',
+    }
   }
-  const userId = session.user.id;
-
-  const data = await getFinanceSummary(userId);
-  return data;
 };
 
 // Get Transactions
@@ -80,72 +103,77 @@ export const getTxsAction = async ({
   minAmount,
   maxAmount,
   nature,
-  search
+  search,
 }: GetTxsParams) => {
-  const filters: SQL[] = [];
-  // Session
-  const session = await auth();
-  if (!session?.user?.id)
-    throw new Error("[_actions/transactions/get][getTxsAction] Unauthorized");
-  // UserID
-  const userId = session.user.id;
-  // Rows offset
-  const offsetNum = (page - 1) * rowNum;
+  try {
+    const filters: SQL[] = [];
+    // Session
+    const session = await auth();
+    if (!session?.user?.id)
+      throw new Error("[_actions/transactions/get][getTxsAction] Unauthorized");
+    // UserID
+    const userId = session.user.id;
+    // Rows offset
+    const offsetNum = (page - 1) * rowNum;
 
-  // - FILTERS MANAGEMENT -
-  // Date
-  if (from) {
-    if (!to) {
-      filters.push(eq(transactions.date, from));
+    // - FILTERS MANAGEMENT -
+    // Date
+    if (from) {
+      if (!to) {
+        filters.push(eq(transactions.date, from));
+      } else {
+        filters.push(between(transactions.date, from, to));
+      }
+    }
+
+    // Amount
+    if (minAmount && maxAmount) {
+      if (minAmount <= maxAmount) {
+        filters.push(between(transactions.amount, minAmount, maxAmount));
+      } else {
+        throw new Error(
+          "[_actions/transactions/get][getTxsAction] maxAmount can't be lower than minAmount",
+        );
+      }
     } else {
-      filters.push(between(transactions.date, from, to));
+      if (minAmount) {
+        filters.push(gte(transactions.amount, minAmount));
+      }
+      if (maxAmount) {
+        filters.push(lte(transactions.amount, maxAmount));
+      }
     }
-  }
 
-  // Amount
-  if (minAmount && maxAmount) {
-    if (minAmount <= maxAmount) {
-      filters.push(between(transactions.amount, minAmount, maxAmount));
-    } else {
-      throw new Error(
-        "[_actions/transactions/get][getTxsAction] maxAmount can't be lower than minAmount",
-      );
+    // Nature
+    // When a URLparameter(key) has more than one value, it brings the information as an Array. Otherwise the value type is a string
+    // Case: nature is an Array
+    if (Array.isArray(nature)) {
+      filters.push(inArray(transactions.nature, nature));
     }
-  } else {
-    if (minAmount) {
-      filters.push(gte(transactions.amount, minAmount));
+    // Case: nature is a single string
+    else if (typeof nature === "string") {
+      filters.push(eq(transactions.nature, nature));
     }
-    if (maxAmount) {
-      filters.push(lte(transactions.amount, maxAmount));
+
+    // Search
+    if (search) {
+      // Separating each term to search with each of them separately
+      const searchTerms = search.trim().split(/\s+/);
+      searchTerms.forEach((term) => {
+        filters.push(ilike(transactions.title, `%${term}%`));
+      });
     }
-  }
 
-  // Nature
-  // When a URLparameter(key) has more than one value, it brings the information as an Array. Otherwise the value type is a string
-  // Case: nature is an Array
-  if (Array.isArray(nature)) {
-    filters.push(inArray(transactions.nature, nature));
-  }
-  // Case: nature is a single string
-  else if (typeof nature === "string") {
-    filters.push(eq(transactions.nature, nature));
-  }
+    // Query -> rowNum+1 to see if there is any other transaction to show
+    const txs = await getTxs(userId, rowNum + 1, offsetNum, filters);
+    // Is there a new page? true | false
+    const hasNextPage = txs.length > rowNum;
+    // Returning the right amount of transactions
+    const transactionsResult = hasNextPage ? txs.slice(0, rowNum) : txs;
 
-  // Search
-  if(search) {
-    // Separating each term to search with each of them separately
-    const searchTerms = search.trim().split(/\s+/)
-    searchTerms.forEach(term => {
-      filters.push(ilike(transactions.title, `%${term}%`))
-    })
+    return { transactions: transactionsResult, hasNextPage };
+  } catch (error) {
+    console.log(error);
+    return { transactions: [], hasNextPage: false };
   }
-
-  // Query -> rowNum+1 to see if there is any other transaction to show
-  const txs = await getTxs(userId, rowNum + 1, offsetNum, filters);
-  // Is there a new page? true | false
-  const hasNextPage = txs.length > rowNum;
-  // Returning the right amount of transactions
-  const transactionsResult = hasNextPage ? txs.slice(0, rowNum) : txs;
-
-  return { transactions: transactionsResult, hasNextPage };
 };

@@ -112,9 +112,9 @@ export const getFinanceSummary = async (userId: string) => {
     .where(eq(transactions.userId, userId));
 
   return {
-    income: result.income ?? 0,
-    expenses: result.expenses ?? 0,
-    availableBalance: result.availableBalance ?? 0,
+    income: result.income ?? '0',
+    expenses: result.expenses ?? '0',
+    availableBalance: result.availableBalance ?? '0',
   };
 }
 
