@@ -9,14 +9,26 @@ const ClearFilters = () => {
 
   const handleClick = () => {
     const params = new URLSearchParams(searchParams);
-    if(params.size === 0) return
-    const paramsArray = [...params.keys()]
-    paramsArray.forEach(p => {
-        params.delete(p)
-    })
-    router.push(`?${params.toString()}`)
-};
-  return <Button onClick={handleClick} className="text-xs font-light cursor-pointer" variant={"ghost"}>Clear filters</Button>;
+    if (params.size === 0) return;
+    const paramsArray = [...params.keys()];
+    console.log(paramsArray);
+    paramsArray.forEach((p) => {
+      // It only remove the filters, not the search terms
+      if (p !== "search") {
+        params.delete(p);
+      }
+    });
+    router.push(`?${params.toString()}`);
+  };
+  return (
+    <Button
+      onClick={handleClick}
+      className="text-xs font-light cursor-pointer"
+      variant={"ghost"}
+    >
+      Clear filters
+    </Button>
+  );
 };
 
 export default ClearFilters;
