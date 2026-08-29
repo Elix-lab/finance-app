@@ -9,13 +9,24 @@ import { useSearchParams } from "next/navigation";
 import { RxCross2 } from "react-icons/rx";
 import { IoIosSearch } from "react-icons/io";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SearchBar = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [hasContent, setHasContent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const currentSearch = searchParams.get("search");
+    if (currentSearch) {
+      setHasContent(true);
+    } else {
+      setHasContent(false);
+    }
+    setIsSubmitting(false);
+  }, [searchParams]);
 
   // Handle changes when input has content
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,11 +40,10 @@ const SearchBar = () => {
   // Resets the input to default
   const handleReset = (e: React.MouseEvent<HTMLButtonElement>) => {
     const params = new URLSearchParams(searchParams);
-    if (!inputRef.current) return
+    if (!inputRef.current) return;
     if (inputRef.current.value) {
-      inputRef.current.value = '';
+      inputRef.current.value = "";
     }
-    setHasContent(false);
     if (!params.has("search")) {
       return;
     }
@@ -44,16 +54,21 @@ const SearchBar = () => {
   // Handles the form submit
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!inputRef.current || !inputRef.current.value) return;
+    setHasContent(false);
     const params = new URLSearchParams(searchParams);
-    if(!inputRef.current || !inputRef.current.value) return
     const searchInput = inputRef.current.value;
+    setIsSubmitting(true);
     params.set("search", searchInput);
     params.set("page", "1");
     router.push(`?${params.toString()}`);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center h-12 px-4 border border-border rounded-xl font-light bg-card focus-within:border-primary">
+    <form
+      onSubmit={handleSubmit}
+      className="flex items-center h-12 px-4 border border-border rounded-xl font-light bg-card focus-within:border-primary"
+    >
       {/* Search bar */}
       <input
         ref={inputRef}
@@ -63,7 +78,7 @@ const SearchBar = () => {
         className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         placeholder="Search by title..."
       />
-      {hasContent ? (
+      {hasContent && !isSubmitting ? (
         // Reset button
         <button
           type="reset"
