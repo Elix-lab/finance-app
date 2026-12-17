@@ -76,7 +76,7 @@ export const getSumByNature = async (userId: string) => {
   };
 };
 
-// Get Aviable Balance (income - expenses)
+// Get Available Balance (income - expenses)
 export const getAvailableBalance = async (userId: string) => {
   const [result] = await db
     .select({
@@ -91,7 +91,7 @@ export const getAvailableBalance = async (userId: string) => {
   return result.balance ?? "0";
 };
 
-// Get Aviable Balance, Total Income & Total Expenses
+// Get Available Balance, Total Income & Total Expenses
 export const getFinanceSummary = async (userId: string) => {
   const [result] = await db
     .select({

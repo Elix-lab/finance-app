@@ -1,5 +1,5 @@
 /* 
-User's Aviable Balance - Result of the subtracting of Total Expenses from Total Income 
+User's Available Balance - Result of the subtracting of Total Expenses from Total Income 
 */
 
 "use client";
@@ -18,7 +18,7 @@ const AvailableBalance = () => {
         <LuWallet className="size-4 text-muted-foreground"/>
         <p className="text-sm font-medium text-muted-foreground">Available Balance</p>
       </div>
-      {/* Aviable Balance amount */}
+      {/* Available Balance amount */}
       <p className="text-3xl font-bold tracking-tight sm:text-5xl">
         {formatCurrency(data?.availableBalance ?? "0")}
       </p>

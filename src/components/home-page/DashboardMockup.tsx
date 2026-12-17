@@ -90,7 +90,7 @@ const DashboardMockup = () => {
       {/* Balance */}
       <div className="rounded-3xl border border-border bg-card p-5 shadow-2xl shadow-primary/10 sm:p-6">
         {/* Title */}
-        <p className="text-sm font-semibold">Aviable Balance</p>
+        <p className="text-sm font-semibold">Available Balance</p>
         {/* Amount */}
         <p className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
           $3,110

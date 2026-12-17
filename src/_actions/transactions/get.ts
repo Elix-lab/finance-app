@@ -32,7 +32,7 @@ export const getLatestTxAction = async (transactionsLimit: number = 5) => {
   }
 };
 
-// Get Aviable Balance
+// Get Available Balance
 export const getAvailableBalanceAction = async () => {
   try {
     // Check user session
@@ -42,7 +42,7 @@ export const getAvailableBalanceAction = async () => {
         "[_actions/transactions/get][getAvailableBalanceAction] Unauthorized",
       );
     const userId = session.user.id;
-    // Getting Aviable Balance
+    // Getting Available Balance
     return await getAvailableBalance(userId);
   } catch (error) {
     console.error(error);
@@ -71,7 +71,7 @@ export const getSumByNatureAction = async () => {
   }
 };
 
-// Get Aviable Balance and Totals of income and expenses
+// Get Available Balance and Totals of income and expenses
 export const getFinanceSummaryAction = async () => {
   try {
     // Check session

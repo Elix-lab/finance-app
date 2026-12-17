@@ -1,6 +1,6 @@
 /* 
 Tanstack Query
-Query to get the Aviable Balance, Total Income & Total Expenses
+Query to get the Available Balance, Total Income & Total Expenses
 */
 
 "use client";

@@ -1,5 +1,5 @@
 /* 
-  Contains user's Aviable Balance, Total Amount of Income, Total Amount of expenses.
+  Contains user's Available Balance, Total Amount of Income, Total Amount of expenses.
 */
 
 import TransactionSummary from "../transaction/TransactionSummary";
